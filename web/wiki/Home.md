@@ -3,12 +3,11 @@
 **Welcome to the MSYS2 wiki**
 
 - [Introduction](MSYS2-introduction.md) - overview and important information
-- [Installing and upgrading](MSYS2-installation.md) - required reading for all users
 - [History](History.md) - about the project's inception and origins
 - [Re-installing from scratch](MSYS2-reinstallation.md) - in case of unrecoverable problems
 - [Creating packages](Creating-Packages.md) - how packages are built and how to make new ones
 - [MSYS2 vs. Cygwin](How-does-MSYS2-differ-from-Cygwin.md) - differences and similarities
-- [MSYS2 on Wine](https://github.com/TeaCI/tea-ci/wiki/Msys2-on-Wine) - how to install and use MSYS2 under Wine [sadly [broken](https://github.com/Alexpux/MSYS2-packages/issues/682) with current version of MSYS2 and no-one is actively working on a fix as far as we know]
+- [MSYS2 on Wine](https://github.com/TeaCI/tea-ci/wiki/Msys2-on-Wine) - how to install and use MSYS2 under Wine [sadly [broken](https://github.com/msys2/MSYS2-packages/issues/682) with current version of MSYS2 and no-one is actively working on a fix as far as we know]
 - [Porting for MSYS2 or MinGW-w64](Porting.md) - useful resources and common issues
 - [Launchers](Launchers.md) - various ways to launch MSYS2 shells
 - [Distributing software without pacman](Distributing.md) - how to bundle your software built using MSYS2, including all required dependencies, to non-MSYS2-users
@@ -25,7 +24,7 @@ If you have any problems with the POSIX side of MSYS2 (e.g. ssh, home directorie
 
 There is also an [excellent introduction from Matthieu Vachon](https://sourceforge.net/p/msys2/discussion/general/thread/dcf8f4d3/#8473/588e) describing MSYS2, the shells, pacman and other stuff in a less technical, more practical way.
 
-Some pages on the [Git for Windows wiki](https://github.com/git-for-windows/git/wiki) are relevant to MSYS2 as well.
+Some pages on [Git for Windows' home page](https://gitforwindows.org/sitemap) are relevant to MSYS2 as well.
 
 There are various [communication channels](https://www.msys2.org/#support-or-contact) set up, including the [#msys2 IRC channel](irc://irc.oftc.net:6667/msys2) on OFTC and the mailing list at msys2-users@lists.sourceforge.net.
 

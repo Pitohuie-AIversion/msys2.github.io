@@ -29,7 +29,6 @@ tools.
     | ![ucrt64](ucrt64.png){: style="max-width:25px" }         | **UCRT64**     | `/ucrt64`     | gcc       | x86_64       | ucrt      | libstdc++   |
     | ![clang64](clang64.png){: style="max-width:25px" }       | **CLANG64**    | `/clang64`    | llvm      | x86_64       | ucrt      | libc++      |
     | ![clangarm64](clangarm64.png){: style="max-width:25px" } | **CLANGARM64** | `/clangarm64` | llvm      | aarch64      | ucrt      | libc++      |
-    | ![mingw64](mingw64.png){: style="max-width:25px" }       | **MINGW64**    | `/mingw64`    | gcc       | x86_64       | msvcrt    | libstdc++   |
 
 === "Legacy Environments"
 
@@ -37,6 +36,7 @@ tools.
     |----------------------------------------------------------|----------------|---------------|-----------|--------------|-----------|-------------|
     | ![clang32](clang32.png){: style="max-width:25px" }       | **CLANG32**    | `/clang32`    | llvm      | i686         | ucrt      | libc++      |
     | ![mingw32](mingw32.png){: style="max-width:25px" }       | **MINGW32**    | `/mingw32`    | gcc       | i686         | msvcrt    | libstdc++   |
+    | ![mingw64](mingw64.png){: style="max-width:25px" }       | **MINGW64**    | `/mingw64`    | gcc       | x86_64       | msvcrt    | libstdc++   |
 
 The active environment is selected via the `MSYSTEM` environment variable.
 Setting `MSYSTEM` to `UCRT64` and starting a login shell will put you in that
@@ -59,7 +59,6 @@ respective repositories.
 
 * Only uses LLVM tools, LLD as a linker, LIBC++ as a C++ standard library
 * Clang provides ASAN support
-* Native support for TLS (Thread-local storage)
 * LLD is faster than LD, but does not support all the features LD supports
 * Some tools lack feature parity with equivalent GNU tools
 * Supports ARM64/AArch64 architecture on Microsoft Windows 10
@@ -95,6 +94,10 @@ code was compiled with MSVC.
   information about that can be found in [UCRT deployment](https://learn.microsoft.com/en-us/cpp/windows/universal-crt-deployment).
 
 ## Changelog
+
+**2026-03-15**: Deprecating the MINGW64 environment. See [NEWS](../news.md#2026-03-15-deprecating-the-mingw64-environment) for more information.
+
+**2024-12-18:** Removed CLANG32 environment.
 
 **2023-12-13:** Start of phase out for 32-bit environments, MINGW32 and CLANG32. See [NEWS](../news.md#2023-12-13-starting-to-drop-some-32-bit-packages) for more information.
 

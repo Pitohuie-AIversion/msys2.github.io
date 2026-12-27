@@ -45,7 +45,7 @@ To add the MSYS2 terminal profile in Sublime Text, please follow these steps:
 
 Add these lines to your `settings.json`:
 
-```jsonc
+```json
 {
     "terminal.integrated.profiles.windows": {
         "MSYS2 UCRT": {
@@ -60,3 +60,38 @@ Add these lines to your `settings.json`:
 ```
 
 Now the `MSYS2 UCRT` profile is available when launching a terminal.
+
+## Zed
+
+[Zed](https://zed.dev/) is a text and source code editor. Its syntax
+highlighting and source parsing is based on tree-sitter library. Editor uses
+GPU acceleration to have highest performance among other editors. Zed
+package provides `zeditor` CLI installed under bin/ directory and `zed-editor`
+executable installed under lib/zed/ directory. To use MSYS2 shell in integrated
+terminal, press Ctrl + Alt + , to open settings, then put these lines in the
+opened file. This is an example given for UCRT64 environment.
+
+```json
+{
+  "terminal": {
+    "shell": {
+      "with_arguments": {
+        "title_override": "MSYS2 UCRT64 Shell",
+        "program": "cmd.exe",
+        "args": ["/c", "C:\\msys64\\msys2_shell.cmd", "-defterm", "-here", "-no-start", "-ucrt64"],
+      },
+    },
+  }
+}
+```
+
+Now UCRT64 shell will be opened if you press Ctrl + ~.
+
+You can use `powershell.exe` instead of `cmd.exe`.
+
+### Gram
+
+Gram is a fork of Zed without AI support and no webrtc runtime. For more
+information you may read [Gram's manifest](https://gram-editor.com/docs/mission.html).
+To start the editor from terminal, launch `gram` CLI. For configuration step see
+"Zed" section. For now only `cmd.exe` works (see [upstream issue](https://codeberg.org/GramEditor/gram/issues/683)).

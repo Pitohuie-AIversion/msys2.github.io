@@ -31,7 +31,7 @@ support (\*), HTTPS support, synced at least once per day from the primary serve
 | mirror.umd.edu | [HTTPS](https://mirror.umd.edu/msys2/) \| [RSYNC](rsync://mirror.umd.edu/msys2/) | [website](https://mirror.umd.edu/)|
 | mirror.accum.se | [HTTPS](https://mirror.accum.se/mirror/msys2.org/) \| [RSYNC](rsync://mirror.accum.se/mirror/msys2.org/) | [issue](https://github.com/msys2/msys2.github.io/issues/323) |
 | ftp.nluug.nl | [HTTPS](https://ftp.nluug.nl/pub/os/windows/msys2/builds/) \| [RSYNC](rsync://ftp.nluug.nl/msys2/builds/) | <ftp-admin@nluug.nl> |
-| ftp.osuosl.org | [HTTPS](https://ftp.osuosl.org/pub/msys2/) \| [RSYNC](rsync://rsync.osuosl.org/msys2/) | <hosting-request@osuosl.org> | |
+| ftp2.osuosl.org | [HTTPS](https://ftp2.osuosl.org/pub/msys2/) \| [RSYNC](rsync://rsync2.osuosl.org/msys2/) | <hosting-request@osuosl.org> | |
 | mirror.internet.asn.au | [HTTPS](https://mirror.internet.asn.au/pub/msys2/) \| [RSYNC](rsync://mirror.internet.asn.au/msys2/) |  <peering@ix.asn.au> |
 | mirror.selfnet.de | [HTTPS](https://mirror.selfnet.de/msys2/) \| [RSYNC](rsync://mirror.selfnet.de/msys2/) | [admin](https://github.com/carrotIndustries) |
 | mirror.yandex.ru | [HTTPS](https://mirror.yandex.ru/mirrors/msys2/) \| [RSYNC](rsync://mirror.yandex.ru/mirrors/msys2/) | - |
@@ -41,9 +41,14 @@ support (\*), HTTPS support, synced at least once per day from the primary serve
 | mirror.nju.edu.cn | [HTTPS](https://mirror.nju.edu.cn/msys2/) \| [RSYNC](rsync://mirror.nju.edu.cn/msys2/) | [issue](https://github.com/msys2/msys2.github.io/issues/155) |
 | mirrors.bfsu.edu.cn | [HTTPS](https://mirrors.bfsu.edu.cn/msys2/) \| [RSYNC](rsync://mirrors.bfsu.edu.cn/msys2/) | [issue](https://github.com/msys2/MSYS2-packages/issues/2775) |
 | mirror.clarkson.edu | [HTTPS](https://mirror.clarkson.edu/msys2/) \| [RSYNC](rsync://mirror.clarkson.edu/msys2/) | [issue](https://github.com/msys2/msys2.github.io/issues/185) |
-| quantum-mirror.hu | [HTTPS](https://quantum-mirror.hu/mirrors/pub/msys2/) \| [RSYNC](rsync://quantum-mirror.hu/msys2/) | [website](https://quantum-mirror.hu/web/contact_en.html) |
-| fastmirror.pp.ua | [HTTPS](https://fastmirror.pp.ua/msys2/) \| [RSYNC](rsync://fastmirror.pp.ua/msys2/) | [website](https://fastmirror.pp.ua) |
-| mirror.archlinux.tw | [HTTPS](https://mirror.archlinux.tw/MSYS2/) \| [RSYNC](rsync://mirror.archlinux.tw/msys2/) | [issue](https://github.com/msys2/msys2.github.io/issues/206) |
+| distrohub.kyiv.ua | [HTTPS](https://distrohub.kyiv.ua/msys2/) \| [RSYNC](rsync://distrohub.kyiv.ua/msys2/) | [website](https://distrohub.kyiv.ua) |
+| mirror.archlinux.tw | [HTTPS](https://mirror.archlinux.tw/MSYS2/) \| [RSYNC](rsync://mirror.archlinux.tw/msys2/) | [issue](https://github.com/msys2/msys2.github.io/issues/396) |
+| us.mirrors.cicku.me | [HTTPS](https://us.mirrors.cicku.me/msys2/) \| [RSYNC](rsync://us.dyi.ng/msys2/) | [issue](https://github.com/msys2/msys2.github.io/issues/410) |
+| ca.mirrors.cicku.me | [HTTPS](https://ca.mirrors.cicku.me/msys2/) \| [RSYNC](rsync://us.dyi.ng/msys2/) | [issue](https://github.com/msys2/msys2.github.io/issues/410) |
+| mirrors.qlu.edu.cn | [HTTPS](https://mirrors.qlu.edu.cn/msys2/) \| [RSYNC](rsync://mirrors.qlu.edu.cn/msys2/) | [issue](https://github.com/msys2/msys2.github.io/issues/422) |
+| mirror.download.org | [HTTPS](https://mirror.download.org/msys2/) \| [RSYNC](rsync://mirror.download.org/msys2/) | [issue](https://github.com/msys2/msys2.github.io/issues/454) |
+| msys2-mirror.crueter.xyz | [HTTPS](https://msys2-mirror.crueter.xyz/) \| [RSYNC](rsync://62.83.11.124/msys2/) | [issue](https://github.com/msys2/msys2.github.io/issues/445) |
+| mirror.freedif.org | [HTTPS](https://mirror.freedif.org/msys2/) \| [RSYNC](rsync://mirror.freedif.org/msys2/) | [issue](https://github.com/msys2/msys2.github.io/issues/459) |
 
 (\*) rsync is required by [mirrorbits](https://github.com/etix/mirrorbits), which we use to auto-redirect users to a local mirror via [mirror.msys2.org](https://mirror.msys2.org)
 
@@ -63,6 +68,7 @@ support (\*), HTTPS support, synced at least once per day from the primary serve
 | mirror.iscas.ac.cn | [HTTPS](https://mirror.iscas.ac.cn/msys2/) | |
 | mirrors.cloud.tencent.com | [HTTPS](https://mirrors.cloud.tencent.com/msys2/) | <petzhou@tencent.com> |
 | download.nus.edu.sg | [HTTPS](https://download.nus.edu.sg/mirror/msys2/) | <download@nus.edu.sg> |
+| repo.extreme-ix.org | [HTTPS](https://repo.extreme-ix.org/msys2/) \| [RSYNC](rsync://repo.extreme-ix.org/msys2/) | <sysadmin@x3me.net> |
 
 ## Adding a New Mirror
 
@@ -96,11 +102,36 @@ source_url='rsync://repo.msys2.org/builds/'
 lastupdate_url='https://repo.msys2.org/lastupdate'
 ```
 
-Since our server has TLS/SSL support, you can replace the `rsync` command in the
-script with `rsync-ssl`.
+Our rsync server has TLS/SSL support, so keep `tls=1` as is.
 
 To register your mirror please open an issue here:
 https://github.com/msys2/msys2.github.io/issues
+
+In case you don't want your rsync server to be public you can allow only our mirrorbits server
+to access it. Please allow the following IP addresses:
+
+* IPv4: `88.99.69.85`
+* IPv6: `2a01:4f8:10a:15ab::2`
+
+## Mirrors + Caching
+
+Our mirror-redirect-service requires that some of the files served via rsync and
+HTTP are identical at all times, which would break if caching or a CDN is used
+in front of the HTTP server. The result would be updates failing due to
+mismatched signatures or updates alternating between old and new versions.
+
+You can cache files if necessary, but the following glob patterns should never
+be cached. This covers all important files that are not versioned:
+
+```
+**/*.db
+**/*.db.*
+**/*.files
+**/*.files.*
+**/lastsync
+**/lastupdate
+**/distrib/*-latest.*
+```
 
 ## Admin TODO List
 

@@ -7,24 +7,37 @@ the known potential vulnerabilities on https://packages.msys2.org/outofdate and 
 graph LR;
     A[Extract PKGBUILD Metadata] --> B[Generate SBOM];
     B --> C[Scan SBOM with Grype];
-    C --> D[packages.msys2.org];
+    C --> D[Add Vulnerability Assessment Status & Add Fixed Versions Info];
+    D --> E[packages.msys2.org];
+    A --> D;
 ```
 
 ## Package Metadata
 
 The following metadata is used to generate the SBOM file, so that CVEs etc. can be matched to our packages:
 
-In the `msys2_references` field in each `PKGBUILD` file the `cpe` key, the `purl` and the `pypi` keys are used to match to CVEs.
+In the `msys2_references` field in each `PKGBUILD` file the `cpe` and `purl` entries are used to match to CVEs.
 The more references the better. Language ecosystem specific references such as pypi and cargo are preferred. For more information about the fields see [PKGBUILD](./pkgbuild.md).
 
 Example:
 
 ```bash
 msys2_references=(
+  "purl: pkg:pypi/cryptography"
   "cpe: cpe:/a:python-cryptography_project:python-cryptography"
   "cpe: cpe:2.3:a:cryptography_project:cryptography"
-  "pypi: cryptography"
-  "purl: pkg:pypi/cryptography"
+)
+```
+
+In case the version format of the referenced ecosystem is different from the PKGBUILD version, you can specify the version:
+
+```bash
+pkgver=1.0dev1
+_pypiver=1.0.dev1
+msys2_references=(
+  "purl: pkg:pypi/example@${_pypiver}"
+  "cpe: cpe:/a:example:example:${_pypiver}"
+  "cpe: cpe:2.3:a:example:example:${_pypiver}"
 )
 ```
 
@@ -53,4 +66,3 @@ msys2_ignore_vulnerabilities=(
 ## TODO
 
 * Some automated way to sync/update CPEs
-* Add metadata field for the real upstream version, in case we use a different format

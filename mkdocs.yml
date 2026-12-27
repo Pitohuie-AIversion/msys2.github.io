@@ -22,7 +22,7 @@ theme:
         media: "(prefers-color-scheme: dark)"
         toggle:
           icon: material/brightness-4
-          name: Switch to light mode
+          name: Switch to system preference
         primary: 'blue'
         accent: 'blue'
 
@@ -36,6 +36,10 @@ theme:
 plugins:
   - search
   - privacy
+  - redirects:
+      redirect_maps:
+        'wiki/JIT-Debugging.md': 'docs/jit-debugging.md'
+        'wiki/arm64.md': 'docs/arm64.md'
 
 extra_css:
     - 'stylesheets/extra.css'
@@ -43,9 +47,24 @@ extra_css:
 
 extra:
     alternate:
+      - name: Deutsch (de)
+        link: https://www-msys2-org.translate.goog/?_x_tr_sl=en&_x_tr_tl=de
+        lang: de
+      - name: Español (es)
+        link: https://www-msys2-org.translate.goog/?_x_tr_sl=en&_x_tr_tl=es
+        lang: es
+      - name: Français (fr)
+        link: https://www-msys2-org.translate.goog/?_x_tr_sl=en&_x_tr_tl=fr
+        lang: fr
+      - name: 日本语 (ja)
+        link: https://www-msys2-org.translate.goog/?_x_tr_sl=en&_x_tr_tl=ja
+        lang: ja
       - name: 한국어 (ko)
         link: https://www-msys2-org.translate.goog/?_x_tr_sl=en&_x_tr_tl=ko
         lang: ko
+      - name: 中文 (zh)
+        link: https://www-msys2-org.translate.goog/?_x_tr_sl=en&_x_tr_tl=zh
+        lang: zh
     social:
         - icon: 'fontawesome/brands/github'
           link: 'https://github.com/msys2'
@@ -55,8 +74,6 @@ extra:
           link: 'https://discord.gg/jPQdRdDcT9'
         - icon: 'fontawesome/brands/bluesky'
           link: 'https://bsky.app/profile/msys2org.bsky.social'
-        - icon: 'fontawesome/brands/x-twitter'
-          link: 'https://x.com/msys2org'
 
 site_url: https://www.msys2.org
 repo_url: https://github.com/msys2/msys2.github.io
@@ -65,6 +82,8 @@ edit_uri: edit/main/web/
 markdown_extensions:
     - meta
     - attr_list
+    - toc:
+        permalink: true
     - codehilite
     - sane_lists
     - admonition
@@ -77,7 +96,8 @@ markdown_extensions:
     - pymdownx.critic
     - pymdownx.details
     - pymdownx.emoji:
-        emoji_generator: !!python/name:pymdownx.emoji.to_svg
+        emoji_index: !!python/name:zensical.extensions.emoji.twemoji
+        emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
     - pymdownx.inlinehilite
     - pymdownx.magiclink
     - pymdownx.mark
@@ -103,6 +123,7 @@ nav:
         - docs/environments.md
         - docs/updating.md
         - docs/ci.md
+        - docs/mirrors.md
         - docs/terminals.md
         - docs/ides-editors.md
         - docs/installer.md
@@ -115,6 +136,8 @@ nav:
         - docs/filesystem-paths.md
         - docs/symlinks.md
         - docs/configuration.md
+        - docs/jit-debugging.md
+        - docs/arm64.md
         - Languages & Tools:
           - docs/cmake.md
           - docs/autotools.md
@@ -140,6 +163,7 @@ nav:
         - dev/python.md
         - dev/build-process.md
         - dev/vulnerabilities.md
+        - dev/code-signing.md
         - dev/accounts.md
     - Other Topics:
         # Old stuff that should ideally move to the above categories in the future
@@ -151,7 +175,6 @@ nav:
         - wiki/History.md
         - wiki/How-does-MSYS2-differ-from-Cygwin.md
         - wiki/Launchers.md
-        - wiki/MSYS2-installation.md
         - wiki/MSYS2-introduction.md
         - wiki/MSYS2-reinstallation.md
         - wiki/Porting.md
@@ -159,11 +182,8 @@ nav:
         - wiki/Signing-packages.md
         - wiki/Sudo.md
         - wiki/Terminals.md
-        - wiki/JIT-Debugging.md
-        - wiki/arm64.md
     - 'get-involved.md'
     - 'license.md'
     - 'privacy.md'
     - 'contact.md'
     - 'codeofconduct.md'
-

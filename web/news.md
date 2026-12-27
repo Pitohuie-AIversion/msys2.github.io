@@ -3,7 +3,329 @@ summary: Important events happening.
 ---
 # News
 
-This page lists important changes or issues affecting MSYS2 users. We also post them to [X](https://x.com/msys2org) / [Mastodon](https://fosstodon.org/@msys2org) / [Bluesky](https://bsky.app/profile/msys2org.bsky.social), including some not-so-important things :)
+This page lists important changes or issues affecting MSYS2 users. You can [:material-rss: subscribe via RSS](../news.xml). We also post them to [Mastodon](https://fosstodon.org/@msys2org) / [Bluesky](https://bsky.app/profile/msys2org.bsky.social), including some not-so-important things :)
+
+### 2026-10-24 - MINGW64 deprecation update { #2026-10-24-mingw64-deprecation-update }
+
+Following our [deprecation announcement](#2026-03-15-deprecating-the-mingw64-environment) on 2026-03-15, we've recently begun
+dropping MINGW64 builds from leaf packages as part of regular updates, rather
+than only when problems arise. If you're still using MINGW64, we recommend
+moving your workflows and local installations to UCRT64 or CLANG64.
+
+**GitHub Actions:**
+
+To update your GitHub Actions workflow to use UCRT64 instead of MINGW64, modify
+the `msystem` and `install` fields as shown below:
+
+```diff
+   - uses: msys2/setup-msys2@v2
+     with:
+-      msystem: MINGW64
+-      install: mingw-w64-x86_64-gcc
++      msystem: UCRT64
++      install: mingw-w64-ucrt-x86_64-gcc
+```
+
+Starting with the [v2.33.0
+release](https://github.com/msys2/setup-msys2/releases/tag/v2.33.0), the
+[setup-msys2 action](https://github.com/msys2/setup-msys2) emits a deprecation
+warning if a deprecated environment is used.
+
+**Local installations:**
+
+Switching locally means installing the same packages for the new environment
+(UCRT64 or CLANG64) that you previously had for MINGW64, then using the new
+environment's shell going forward.
+
+To automate this for UCRT64, you can use [this migration
+script](https://gist.github.com/lazka/87606c36f40c6d69ccf40c50c903c963). It
+replaces every installed `mingw-w64-x86_64-*` package with its
+`mingw-w64-ucrt-x86_64-*` counterpart:
+
+```console
+$ ./migrate.sh
+This will replace all installed mingw-w64-x86_64-* packages with their mingw-w64-ucrt-x86_64-* equivalents. Continue? [y/N] y
+Gathering package information...
+Install 19 packages (mingw-w64-ucrt-x86_64-)? [y/N] y
+Installing...
+Remove 19 migrated old packages (mingw-w64-x86_64-)? [y/N] y
+Removing...
+```
+
+Once the migration is done, launch the UCRT64 shell instead of MINGW64, and
+update any scripts, IDE settings, or PATH entries that point to `/mingw64` (e.g.
+`C:\msys64\mingw64\bin` → `C:\msys64\ucrt64\bin`).
+
+### 2026-10-16 - MSYS2 installer is signed { #2026-10-16-msys2-installer-signed }
+
+Belated news entry. Starting with the 2026-06-11 release, the MSYS2 installer is
+signed with a Windows code signing certificate. It took a while for the signing
+certificate to build up reputation with Microsoft SmartScreen, but you should no
+longer see the blue "Windows protected your PC" warning when running the
+installer.
+
+We plan to also sign binaries in the MSYS2 packages in the future this way,
+which might help to reduce false positives with antivirus software.
+
+If you want to know more about how we set up our signing process, see our [code
+signing documentation](./dev/code-signing.md).
+
+Thanks to [@dscho](https://github.com/dscho) for helping us get the "Azure
+Artifact Signing" access set up, and to [@skeeto](https://github.com/skeeto) for
+developing [aas-sign](https://github.com/skeeto/aas-sign), which we use to sign
+our releases in GitHub Actions.
+
+### 2026-09-30 - Server maintenance on 2026-10-03/04
+
+There will be a short server maintenance around the weekend of 2026-10-03/04
+which will affect repo.msys2.org, mirror.msys2.org, packages.msys2.org, and some
+subdomain redirects of our website.
+
+Update: all done now
+
+### 2026-05-11 - Native Thread Local Storage (TLS) with GCC 16
+
+GCC 16 gained support for native TLS, which we just enabled in MSYS2.
+
+Native TLS provides superior performance compared to the emulated variant
+(emutls), which was used by GCC up until now. For example, certain micro
+benchmarks with CPython, which relies heavily on TLS, are now [three times
+faster](https://github.com/msys2/MINGW-packages/issues/22917#issuecomment-4411966245).
+
+All affected packages (~300) in the MSYS2 repository have been rebuilt to make
+use of it. Clang in our GCC environments was also switched to use native TLS.
+Our Clang environments have already been using native TLS, so no changes there.
+
+Some things to watch out for in case you build/maintain binaries outside of
+MSYS2:
+
+* libstdc++ lost some symbols (`__emutls_v._ZSt11__once_call` and
+  `__emutls_v._ZSt15__once_callable`), so existing binaries linking against
+  libstdc++ might fail to load after the update. Simply rebuilding your code
+  which links to libstdc++ with the newest GCC will fix this.
+* Binaries linking to libgcc using emutls (indicated by imports to
+  `__emutls_get_address`) will continue to work, but to make use of native TLS
+  will also have to be rebuilt.
+* A limitation of native TLS compared to emutls (and Linux) is that TLS
+  variables cannot be accessed directly across DLLs boundaries and will now
+  result in linker errors. You can work around this by accessing TLS variables
+  via accessor functions, or static linking. Note that this limitation also
+  applies to MSVC and Clang on Windows, so cross platform code is very unlikely
+  to be affected.
+
+tl;dr: if your external binaries do any TLS related imports (`grep __emutls_
+*.exe *.dll *.a`) it's recommended to rebuild them.
+
+### 2026-03-15 - Deprecating the MINGW64 Environment { #2026-03-15-deprecating-the-mingw64-environment }
+
+As support for Windows 8.1 has been dropped, there is no longer a need for
+non-UCRT environments such as MINGW64. Consequently, we are beginning to phase
+out the MINGW64 environment. To start, no new packages will be added to this
+environment, and existing leaf packages may be removed if issues arise. If you
+are currently relying on the MINGW64 environment, please consider switching to
+UCRT64 or CLANG64 instead.
+
+### 2026-02-28 - Native Git Now Available in MSYS2
+
+We are pleased to announce that MSYS2 now includes a [native MinGW build of
+Git](https://packages.msys2.org/base/mingw-w64-git) alongside the existing
+Cygwin-based version.
+
+This is made possible thanks to the hard work of the ['Git for Windows'
+team](https://github.com/orgs/git-for-windows/people), who made various changes
+in both projects, to make it possible to package their MinGW port of git and
+easily keep it in sync going forward. If you encounter any issues, please report
+them to us first before contacting the 'Git for Windows' team.
+
+For comparison, some quick and unscientific benchmarks for a local clone of the
+[GCC repo](https://gcc.gnu.org/git/gitweb.cgi?p=gcc.git):
+
+| Operation                | Cygwin Git | MinGW Git |
+|--------------------------|------------|-----------|
+| `git status`             | ~1 s       | ~0.5 s    |
+| `git switch` (gcc 14↔15) | ~14.0 s    | ~10.0 s   |
+| `git clone` (local)      | ~45 s      | ~22 s     |
+| `git grep`               | ~2.6 s     | ~0.55 s   |
+
+If you were using the [hack to make 'Git for Windows' work in
+MSYS2](https://gitforwindows.org/install-inside-msys2-proper.html), which
+involves adding 'Git for Windows' repositories to pacman, you might now be able
+to switch to just installing git from MSYS2's own repositories instead. This
+also allows you to install native git into environments other than MINGW64, such
+as UCRT64 or CLANG64. Please note that our package is not as fully integrated
+with Windows like the Git for Windows installer version, and lacks some features
+such as the credential manager. It's also not as widely tested yet. Please give
+it a try and let us know if you encounter any issues or missing features.
+
+### 2026-02-28 - Dropping support for Windows 8.1
+
+As Windows 8.1 has been end-of-life (EOL) for three years, Firefox has stopped
+supporting it as of today, and our download statistics show that only <0.05% of
+our users are on Windows 8.1, we have decided to drop support for Windows 8.1 in
+MSYS2. This does not mean that things will immediately stop working on Windows
+8.1, but we will no longer attempt to resolve issues specific to it.
+
+**Update 2026-07-06:** Firefox decided to push their EOL date for Windows 8.1 to
+at least 2026-08, see https://whattrainisitnow.com/release/?version=esr for
+details. This did not change our decision to drop support for Windows 8.1
+though.
+
+### 2026-02-01 - Rust Cygwin packages update
+
+Back in September we got our first Rust-based Cygwin package with fish shell v4,
+and the number of Rust-based packages has slowly increased since then. We now
+have the following packages in the repo:
+
+breezy, cargo-c, cargo-edit, fish, git, just, maturin, python-cryptography,
+python-dulwich, python, fastbencode, python-patiencediff, python-uv-build,
+uutils-coreutils
+
+Thank you to everyone in the Rust community who has contributed to, or merged
+Cygwin support into the relevant crates!
+
+### 2026-01-31 - More strict "pip install" for local installations
+
+Our mingw pip has for some time now printed a warning if you've used it to
+install into the user/system site-packages, since it can break/conflict with
+MSYS2-provided packages. We have now made this check more strict by erroring out
+instead. This means that if you use "pip install" on your local machine outside
+of a venv, you must now pass "--break-system-packages" to pip for it to continue.
+
+In case you are running in CI then it's still a warning, and there are currently
+no plans to change that. We check if the "CI" env var is set, which is the case
+with GitHub and GitLab by default for example. However, it's still a good idea
+to pass "--break-system-packages" even in CI to silence the warning and inform
+your future self that this might be a source of problems.
+
+### 2026-01-31 - Python 3.14 Update
+
+We've now updated to 3.14, just a few weeks after the 3.13 update. Everything
+was still fresh in our minds and the rebase turned out to be easy. The rebuild
+was the smoothest Python rebuild so far, so there is a good chance you wont
+notice any issues either. However, please tell us if you find any.
+
+As announced, we removed the cygpty patch, so if you are on systems without
+conpty, like Windows 8.1, it will no longer detect a tty in mintty and you'll
+have to pass "-i" explicitly to get an interactive Python shell.
+
+### 2026-01-10 - Python 3.13 Update
+
+We have now updated to Python 3.13. Please let us know if you encounter any
+issues.
+
+Some notable smaller changes:
+
+* The `_wmi` module, which is used by various functions in the `platform`
+  module, and which was missing from our 3.12 build, is now included.
+* The `SOABI` sysconfig variable format now matches Unix builds, in that it is a
+  subset of `EXT_SUFFIX`.
+* Various sysconfig fixes: `AR` is now a Windows path and `prefix` is now
+  relocated.
+* The `python-config` tool is now a Python script instead of a Bash script.
+* We plan to remove the isatty() patch for detecting Cygwin pipes as an
+  interactive terminal with the next update to 3.14. This should only affect
+  Windows 8.1 users or those with conpty disabled.
+
+During the package rebuilds, we encountered an issue due to a behavioral change
+in Python 3.13: `os.path.isabs()` now returns False for paths beginning with
+'/'. This change exposed several dependencies on the previous behavior in build
+tools. Something to watch out for.
+
+Thanks to [@Alexpux](https://github.com/Alexpux) for helping with the
+rebase/update and to everyone who fixed packages during the rebuild.
+
+### 2025-06-20 - Replacing `x86_64-pc-msys` with `x86_64-pc-cygwin`
+
+As part of our ongoing effort to move MSYS2 closer to Cygwin, we have now
+replaced the `x86_64-pc-msys` triplet with `x86_64-pc-cygwin` as the default
+host triplet for the MSYS environment.
+
+This means:
+
+* The `$MSYSTEM_CHOST` environment variable will now report `x86_64-pc-cygwin`
+  instead of `x86_64-pc-msys`
+* Autotools based configure scripts will default to `x86_64-pc-cygwin` instead
+  of `x86_64-pc-msys`
+* `gcc -dumpmachine` will report `x86_64-pc-cygwin` instead of `x86_64-pc-msys`
+
+Ideally this should not affect most users. If there are any issues with this
+change, please let us know.
+
+### 2025-04-18 - Hosted Windows ARM64 Runners on GitHub Actions
+
+Earlier this week, GitHub finally [added Windows ARM64 runners to GitHub Actions](https://github.blog/changelog/2025-04-14-windows-arm64-hosted-runners-now-available-in-public-preview/), which is great news and will help us a lot producing native ARM64 packages in MSYS2 in the future. Since many of our packages are already available for ARM64, you might be wondering how we managed to do this until now. Let's take a look back:
+
+In early 2021, [Jeremy](https://github.com/jeremyd2019) bootstrapped our CLANGARM64 environment from a Cygwin LLVM build and built our first CLANGARM64 packages. To automate our package builds, we needed GitHub Actions support, which Jeremy also took on himself, and set up a WoA machine with an ARM64 version of GitHub runner, which we integrated into msys2-autobuild in late 2021. The whole ecosystem was in a very early stage at the time, such as the Actions runner itself, ARM64 support for Node.js, ARM64 Windows itself, Windows x64 emulation, etc., so things were not easy. Hardware was also an issue, as emulation was very slow, real hardware was very underpowered, and there were no dev kits in the beginning, so the runner had to move hardware several times over its lifetime.
+
+Another challenge was that the self-hosted runner builds were not isolated, which meant that we could only use them for final package builds, so as not to expose them to untrusted users. So no CI checks on random PRs or other repos that are exposed in any way. While this meant that ARM64-only issues were sometimes found very late in the process, fortunately there was always someone around to debug things on real hardware if needed.
+
+Some stats on the last year of the self-hosted ARM64 runner:
+
+* It ran 1835 jobs
+* It built packages for 1593 hours
+* It built 9869 packages
+* It produced 52.4 GB worth of packages
+
+After building for 3-4 years we now have ~93% of all MSYS2 packages available for ARM64.
+
+Thanks to [Jeremy](https://github.com/jeremyd2019) for maintaining the self-hosted runner for so long, setting it up, updating it, moving it, fixing it, scaling it up for large rebuilds, being very responsive when things got stuck or debugging ARM64-only build issues, and much more. Also thanks to [Dennis Ameling](https://github.com/dennisameling) for funding the "QC710 Dev Kit" and [Zac Walker @ Microsoft](https://github.com/ZacWalk) for providing us with a "Dev Kit 2023".
+
+The future:
+
+With the new hosted runners, we can now test with ARM64 in many more places, such as package updates before they are merged, for all our forks of external projects, our GitHub action, our installer, our integration test, and much more. We can also run more jobs in parallel, which will be helpful for large rebuilds like major Python updates. And it allows our community to debug ARM64 related issues even if they do not have ARM64 hardware available, even though debugging in CI is not much fun.
+
+For users of our "setup-msys2" GitHub Action this means they can easily add ARM64 testing/building to their project:
+
+```yaml
+jobs:
+  msys2-clangarm64:
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANGARM64
+          update: true
+      - name: CI-Build
+        shell: msys2 {0}
+        run: |
+          ./ci-build.sh
+```
+
+### 2025-02-14 - Moving MSYS(2) closer to Cygwin
+
+In MSYS2, in addition to the native environments such as UCRT64/CLANG64, there is also the "MSYS" environment, which contains mostly Cygwin-based software. Since the start of the MSYS2 project, the Cygwin tools in MSYS have been modified to build for MSYS instead of Cygwin. This means that the languages and tools have been patched to report their platform as "msys", and for the build tools this means that we have our own MSYS specific target triplet (x86_64-pc-msys), and uname reports "MSYS" as well.
+
+Whatever the motivation was back then, the reality today is that our Cygwin packages are 99% the same as Cygwin's, with only a few things needing tweaking. The downside of defining our own platform/system/triplet is that every build system has to be patched to treat us as Cygwin-like, which is tedious and error-prone when adding/updating packages, and also divides the community. Another drawback is that it's confusing to users, as the names of MSYS2, the project, and MSYS are too similar, and it's not clear that MSYS mostly just means Cygwin.
+
+Some time ago we started to remove these differences by replacing "msys" with "cygwin" + patches where possible. So instead of MSYS being a fork of Cygwin, it would just be a slightly modified/extended variant of Cygwin. The goal is that any software that supports Cygwin should be buildable as is under MSYS2. The first change in this direction already happened some time ago, when CMake would define both CYGWIN and MSYS as true when building under MSYS. Since then, we have tweaked several more things to get closer to that goal:
+
+* CMake has reported CYGWIN as true since 2021
+* Meson has reported to be running under Cygwin since we added it in 2018
+* Python has been changed to report "sys.platform" as "cygwin", and recently "sysconfig.get_platform()" has been changed to report "cygwin-x86_64" as well.
+* Perl has recently been changed to report "$^O" as "cygwin" instead of "msys".
+* Bash has recently been changed to report "$OSTYPE" as "cygwin" instead of "msys".
+* Almost all of our packages have been ported to build for the Cygwin triplet, except for the toolchain packages.
+
+The rule of thumb is that where possible, things will continue to identify as both Cygwin and MSYS, for example, CMake will set both MSYS and CYGWIN, C/C++ will define both `__MSYS__` and `__CYGWIN__`. Where this is not possible, things will simply identify as Cygwin, or we will have to find workarounds.
+
+The next planned steps for this transition are currently:
+
+* Change the default host triplet from "x86_64-pc-msys" to "x86_64-pc-cygwin"
+* Change the runtime to be a superset of Cygwin in more places, e.g. make the CYGWIN env var work as a fallback if MSYS is not set. The goal is to make the Cygwin documentation mostly applicable to MSYS2 as well.
+
+For MSYS2 users these changes should be mostly invisible, but if you are a developer targeting the MSYS environment there might be some fallout. Despite that, we hope these changes will lead to better compatibility and easier maintenance in the long run. Let us know if you experience any problems.
+
+### 2025-02-13 - Server maintenance on 2025-02-15/16
+
+There will be a short server maintenance around the weekend of 2025-02-15/16 which will affect repo.msys2.org, mirror.msys2.org, packages.msys2.org, and some subdomain redirects of our website.
+
+Update: all done now
+
+### 2024-12-18 - Removal of the CLANG32 Environment
+
+The previously announced removal of the CLANG32 environment is now complete.
+This concludes the gradual phase-out process that began several months ago.
 
 ### 2024-11-09 - Python 3.12 Update
 
@@ -26,8 +348,9 @@ There are some minor things to watch out for with this update:
 * While not MSYS2 specific, 3.12 is the version that [dropped the included
   distutils package](https://peps.python.org/pep-0632) and distutils is now only
   available as part of setuptools. While the current setuptools should handle
-  our Python out of the box, there may be slight differences. This also means
-  that SETUPTOOLS_USE_DISTUTILS=stdlib no longer has any effect.
+  our Python out of the box, there may be slight differences. Make sure to
+  remove anything setting `SETUPTOOLS_USE_DISTUTILS=stdlib` as that will lead to
+  distutils import errors.
 * As with every major Python update we had to drop a few packages that were
   incompatible with the new version and for which no update or patch was
   available. One notable package there is py2exe which does not support 3.12+
@@ -128,7 +451,7 @@ back to normal.
 * Old IP: `178.63.98.68`
 * New IP: `88.99.69.85`
 
-Many thanks to [Dmitriy Akulov](https://x.com/jimaek) of
+Many thanks to [Dmitriy Akulov](https://dakulov.com) of
 [jsDelivr](https://www.jsdelivr.com/) and
 [Globalping](https://www.jsdelivr.com/globalping) for helping us diagnose the
 problem and generously providing us with a new server.
@@ -564,7 +887,7 @@ on Sourceforge. They are still available on our main server and on all mirrors.
 Ray Donnelly is a co-founder and developer of MSYS2 and after a multi year fight
 with cancer passed away on 2021-04-20.
 
-![ray](./ray.jpg){: width=589 height=393 style="max-width: 300px; width:100%; border: 2px solid #333; box-shadow: 0px 0px 3px #ccc;" }
+![ray](./ray.jpg){: width=999 height=666 style="max-width: 375px; width:100%; border: 2px solid #333; box-shadow: 0px 0px 3px #ccc;" }
 
 If you want to know more about his life and work see his fundraiser
 descriptions:
@@ -837,12 +1160,12 @@ issues with the i686 variant.  Run
 `pacman -R mingw-w64-i686-gcc-ada mingw-w64-i686-gcc-objc`, then update.
 
 
-### 2016 - Core update integrated into Pacman; `update-core` removed
+### 2016-07-15 - Core update integrated into Pacman; `update-core` removed
 
 The function of `update-core` is transferred to `pacman -Syuu`.
 
 
-### 2016 - Command window may linger after startup
+### 2016-04-05 - Command window may linger after startup
 
 Change the argument `/K` to `/C` in all three Start menu shortcuts.
 

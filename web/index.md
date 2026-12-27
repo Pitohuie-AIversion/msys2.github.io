@@ -3,8 +3,6 @@
 <h2>Software Distribution and Building Platform for Windows</h2>
 </header>
 
-#
-
 **MSYS2** is a collection of tools and libraries providing you with an
 easy-to-use environment for building, installing and running native Windows
 software.
@@ -23,7 +21,7 @@ features a package management system called
 [Pacman](https://wiki.archlinux.org/index.php/pacman), which should be familiar
 to Arch Linux users. It brings many powerful features such as dependency
 resolution and simple complete system upgrades, as well as straight-forward and
-reproducible package building. Our package repository contains [more than 3300
+reproducible package building. Our package repository contains [more than 4000
 pre-built packages](https://packages.msys2.org/base) ready to install.
 
 For more details see ['What is MSYS2?'](docs/what-is-msys2.md) which also
@@ -37,13 +35,17 @@ MSYS2 and what for.
 
 ## Installation
 
-1. Download the installer: <a href="https://github.com/msys2/msys2-installer/releases/download/2024-12-08/msys2-x86_64-20241208.exe" class="button">msys2-x86_64-20241208.exe</a>
+1. Download the installer:
+    <div class="download-section"><a href="https://github.com/msys2/msys2-installer/releases/download/2026-12-16/msys2-x86_64-20261216.exe" class="button">:octicons-download-16: msys2-x86_64-20261216.exe</a> or <a href="https://github.com/msys2/msys2-installer/releases/download/2026-12-16/msys2-arm64-20261216.exe " class="button">:octicons-download-16: msys2-arm64-20261216</a> (ARM64)</div>
 
     <span style="opacity: 0.6; word-wrap: break-word;">(Optional) For more information on the installer, like command line options, or how to verify the checksum and signature of the installer, see the [installer guide](./docs/installer.md).</span>
 
-2. Run the installer. Installing MSYS2 requires 64 bit Windows 10 or newer.
+2. Run the installer. Installing MSYS2 requires 64 bit Windows 10 (1809+) or newer.
 
-3. Enter your desired **Installation Folder** (short ASCII-only path on a NTFS volume, no accents, no spaces, no symlinks, no subst or network drives, no FAT).
+3. Enter your desired **Installation Folder**. We recommend using the default,
+   see [installation folder
+   recommendations](./docs/installer.md#what-are-the-installation-folder-recommendations)
+   for more information.
 
     ![Second screen of MSYS2 installation](images/install-2-path.png#gh-light-mode-only)
     ![Second screen of MSYS2 installation](images/install-2-path-dark.png#gh-dark-mode-only)
@@ -70,20 +72,26 @@ MSYS2 and what for.
     resolving dependencies...
     looking for conflicting packages...
 
-    Packages (15) mingw-w64-ucrt-x86_64-binutils-2.41-2
-                mingw-w64-ucrt-x86_64-crt-git-11.0.0.r216.gffe883434-1
-                mingw-w64-ucrt-x86_64-gcc-libs-13.2.0-2  mingw-w64-ucrt-x86_64-gmp-6.3.0-2
-                mingw-w64-ucrt-x86_64-headers-git-11.0.0.r216.gffe883434-1
-                mingw-w64-ucrt-x86_64-isl-0.26-1  mingw-w64-ucrt-x86_64-libiconv-1.17-3
-                mingw-w64-ucrt-x86_64-libwinpthread-git-11.0.0.r216.gffe883434-1
-                mingw-w64-ucrt-x86_64-mpc-1.3.1-2  mingw-w64-ucrt-x86_64-mpfr-4.2.1-2
-                mingw-w64-ucrt-x86_64-windows-default-manifest-6.4-4
-                mingw-w64-ucrt-x86_64-winpthreads-git-11.0.0.r216.gffe883434-1
-                mingw-w64-ucrt-x86_64-zlib-1.3-1  mingw-w64-ucrt-x86_64-zstd-1.5.5-1
-                mingw-w64-ucrt-x86_64-gcc-13.2.0-2
+    Packages (17) mingw-w64-ucrt-x86_64-binutils-2.47-3
+                mingw-w64-ucrt-x86_64-crt-14.0.0.r283.ga7cb47123-1
+                mingw-w64-ucrt-x86_64-gcc-libs-16.2.0-3
+                mingw-w64-ucrt-x86_64-gettext-runtime-1.0-1
+                mingw-w64-ucrt-x86_64-gmp-6.3.0-2
+                mingw-w64-ucrt-x86_64-headers-14.0.0.r283.ga7cb47123-1
+                mingw-w64-ucrt-x86_64-isl-0.28-1
+                mingw-w64-ucrt-x86_64-libiconv-1.19-1
+                mingw-w64-ucrt-x86_64-libwinpthread-14.0.0.r283.ga7cb47123-1
+                mingw-w64-ucrt-x86_64-mpc-1.4.1-1
+                mingw-w64-ucrt-x86_64-mpfr-4.2.2-3
+                mingw-w64-ucrt-x86_64-tzdata-2026c-1
+                mingw-w64-ucrt-x86_64-windows-default-manifest-20260815-1
+                mingw-w64-ucrt-x86_64-winpthreads-14.0.0.r283.ga7cb47123-1
+                mingw-w64-ucrt-x86_64-zlib-1.3.2-2
+                mingw-w64-ucrt-x86_64-zstd-1.5.7-2
+                mingw-w64-ucrt-x86_64-gcc-16.2.0-3
 
-    Total Download Size:    49.38 MiB
-    Total Installed Size:  418.82 MiB
+    Total Download Size:    69.90 MiB
+    Total Installed Size:  487.51 MiB
 
     :: Proceed with installation? [Y/n]
     [... downloading and installation continues ...]
@@ -93,7 +101,7 @@ MSYS2 and what for.
 
     ```console
     $ gcc --version
-    gcc.exe (Rev2, Built by MSYS2 project) 13.2.0
+    gcc.exe (Rev3, Built by MSYS2 project) 16.2.0
     ```
 
 9. After installing MSYS2 it will update itself via `pacman`, see the [update guide](./docs/updating.md) for more information.
@@ -121,6 +129,10 @@ Various organizations provide us with mirrors all around the world, see [our mir
 * [jeremyd2019 (Jeremy Drake)](https://github.com/jeremyd2019)
 * [mati865 (Mateusz Mikuła)](https://github.com/mati865)
 * [MehdiChinoune (مهدي شينون / Mehdi Chinoune)](https://github.com/MehdiChinoune)
+* [ognevny (Maksim Bondarenkov)](https://github.com/ognevny)
+* [striezel (Dirk Stolle)](https://github.com/striezel)
+* [dragon-archer (Zhongteng Gui)](https://github.com/dragon-archer)
+* [Omikorin (Michał Korczak)](https://github.com/Omikorin)
 
 ## Donations
 

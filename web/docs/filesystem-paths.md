@@ -18,7 +18,7 @@ cases not compatible:
   `C:\foo` for example) and a valid Unix path, but resolves to a different path.
   Again, if it's just forwarded to some other Unix tool then things might work
   out fine.
-* `foo/bar.txt`just works, relative to the current working directory, while
+* `foo/bar.txt` just works, relative to the current working directory, while
   `foo\bar.txt` is only OK with native tools.
 * Path lists, commonly used in environment variables like `FOO=/foo:/bar` also
   will never work, since paths are separated by `;` on Windows and not `:`,
@@ -27,7 +27,7 @@ cases not compatible:
 
 The only solution here is to avoid mixing Unix/Cygwin and native tools outside
 of makepkg (preferred) or convert them when they get passed between the
-different programs. For the latter MSYS2 provides an automatic conversion that
+different programs. For the latter, MSYS2 provides an automatic conversion that
 just works automatically in many cases.
 
 ## Manual Unix ⟷ Windows Path Conversion
@@ -39,19 +39,19 @@ for details.
 ```shell
 $ cygpath -u C:\\foo
 /c/foo
-$ cygpath -m /mingw64/bin
-C:/msys64/mingw64/bin
-$ cygpath -w /mingw64/bin
-C:\msys64\mingw64\bin
+$ cygpath -m /ucrt64/bin
+C:/msys64/ucrt64/bin
+$ cygpath -w /ucrt64/bin
+C:\msys64\ucrt64\bin
 ```
 
 ## Automatic Unix ⟶ Windows Path Conversion
 
 ### Process Arguments
 
-When calling native executables from the context of Cygwin then all the
+When calling native executables from the context of Cygwin, then all the
 arguments that look like Unix paths will get auto converted to Windows. For
-example when calling native Python from the context of bash:
+example, when calling native Python from the context of bash:
 
 ```shell
 $ python3 -c "import sys; print(sys.argv)" --dir=/foo
@@ -60,9 +60,9 @@ $ python3 -c "import sys; print(sys.argv)" --dir=/foo:/bla
 ['-c', '--dir=C:\\msys64\\foo;C:\\msys64\\bla']
 ```
 
-While this is helpful in many cases it's also not perfect and in corner cases
+While this is helpful in many cases, it's also not perfect and in corner cases
 converts arguments that look like Unix paths while they are not, or detects
-lists of Unix paths where there are none. For these cases you can exclude
+lists of Unix paths where there are none. For these cases, you can exclude
 certain arguments via the `MSYS2_ARG_CONV_EXCL` environment variable:
 
 ```shell
@@ -98,9 +98,9 @@ one or more environment variable prefixes separated by `;`, like
 `MSYS2_ENV_CONV_EXCL=FOO;BAR;/test`. It matches the prefix against the following
 string `KEY=VALUE`.
 
-Cygwin special cases some environment variables that are known to be paths or
-path lists and does less guessing with them. For example `HOME` will never be
-interpreted as a path list even if it contains `:`.
+Cygwin treats certain environment variables that are known to be paths or path 
+lists as special cases and does less guessing with them. For example, `HOME` will 
+never be interpreted as a path list even if it contains `:`.
 
 ## Windows ⟶ Unix Path Conversion
 
